@@ -1,0 +1,65 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Base de datos · La Esencia</title>
+<style>
+:root{--bg:#0d0d0f;--c:#1a1a1f;--t:#f4f4f2;--m:#9b9ba3;--a:#e8c547}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.4 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 40px}
+header{position:sticky;top:0;background:var(--bg);padding:10px 12px;z-index:2}a{color:var(--a)}h1{font-size:18px;margin:0 0 8px}h2{font-size:16px;margin:18px 0 8px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}button,select,input{font:inherit;color:var(--t);background:var(--c);border:1px solid #333;border-radius:10px;padding:8px 12px}
+button.on{background:var(--a);color:#000}input{width:100%}main{padding:0 12px}.row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin:6px 0}
+.row img{width:44px;height:44px;border-radius:8px;object-fit:cover}.box{background:var(--c);border-radius:12px;padding:10px;margin:8px 0;overflow-wrap:anywhere}small,.m{color:var(--m)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.grid img{width:100%;border-radius:8px}dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px}dt{color:var(--m)}dd{margin:0;min-width:0}iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;margin:4px 0}
+</style></head><body>
+<header><h1><a href="index.html">‹ La Esencia</a> · Base de datos</h1><nav id="tabs"></nav><input id="q" type="search" placeholder="Buscar"></header><main id="v">Cargando datos…</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const sb=supabase.createClient('https://qrevkzsqhrhoraodelty.supabase.co','sb_publishable__EDe3mhTYfdwMeu4P-VZBg_cEf_5xvF');
+const TABLES='tud_accounts tud_album_cards tud_album_collection tud_album_pack_types tud_album_seasons tud_album_trades tud_badges tud_calendar_community_posts tud_card_backs tud_card_templates tud_collab_buttons tud_collab_columns tud_collab_managers tud_collab_posts tud_collab_sections tud_comic_pages tud_comments tud_community_posts tud_consent_receipts tud_countries tud_country_admins tud_creator_submissions tud_cromo_requests tud_culture_proposals tud_designs tud_dictionary tud_dictionary_categories tud_discover_posts tud_discover_reports tud_event_action_marks tud_event_circuits tud_event_filter_scores tud_event_history tud_event_live tud_event_managers tud_event_matches tud_event_organizations tud_event_participants tud_event_rounds tud_event_rulebooks tud_event_staff tud_events tud_fantasy_bids tud_fantasy_event_points tud_fantasy_jornadas tud_fantasy_league_members tud_fantasy_leagues tud_fantasy_lineups tud_fantasy_market tud_fantasy_rank_news tud_fantasy_roster tud_fantasy_roster_log tud_fantasy_trade_requests tud_fantasy_wallets tud_favorites tud_feed_likes tud_gallery_folders tud_gallery_items tud_game_gyms tud_historical_results tud_home_orgs tud_live_judge_scores tud_live_match_votes tud_match_beats tud_music_playlist_items tud_named_music_lists tud_news tud_news_people tud_org_event_managers tud_org_league_jornada_organizations tud_org_league_jornadas tud_org_league_media tud_org_league_organizations tud_org_league_scores tud_org_leagues tud_org_products tud_organization_admins tud_organization_media tud_organizations tud_partner_placements tud_passport_contacts tud_passport_extras tud_passport_history tud_people tud_people_feed tud_person_organizations tud_person_roles tud_preferences tud_profile_link_requests tud_profile_submissions tud_release_tracks tud_releases tud_review_requests tud_ride_messages tud_ride_requests tud_rides tud_roles tud_rulebooks tud_saved_tabs tud_settings tud_site_badges tud_social_comments tud_streak_rewards tud_user_badges tud_user_cromos tud_user_notices tud_user_permissions tud_user_photos tud_user_watermarks tud_var_battles tud_var_comments tud_var_likes tud_var_votes '.trim().split(' ');
+const D={},ERR={},CACHE={};
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+async function all(t){if(CACHE[t])return CACHE[t];let out=[];for(let i=0;;){const{data,error}=await sb.from(t).select('*').range(i,i+999);if(error){ERR[t]=error.message;break}out=out.concat(data);if(!data.length)break;i+=data.length}return CACHE[t]=out}
+const url=u=>typeof u!=='string'?'':u.startsWith('https://')?u:u.startsWith('/')?'https://theunderdatabase.com'+u:'';
+const by=(t,id)=>(D[t]||[]).find(r=>r.id===id);
+const pname=id=>by('people',id)?.aka||'';
+const oname=id=>by('organizations',id)?.name||'';
+const ename=id=>by('events',id)?.name||'';
+const link=(type,id,text)=>id&&text?`<a href="#${type}/${id}">${esc(text)}</a>`:esc(text||'—');
+const photo=(type,r)=>{const c=(D.album_cards||[]).filter(c=>c[type]===r.id&&c.image_url).sort((a,b)=>!!b.is_primary-!!a.is_primary)[0];return url(r.photo_url||r.logo_url)||url(c?.image_url)};
+const item=(h,img,title,sub)=>`<button class="row" data-go="${h}">${img?`<img loading="lazy" src="${esc(img)}" alt="">`:''}<span>${esc(title)}<br><small>${esc(sub)}</small></span></button>`;
+function value(k,v){if(v===null||v===''||v===undefined)return'';if(Array.isArray(v))return v.map(x=>value(k,x)).filter(Boolean).join('<br>');if(typeof v==='object')return Object.entries(v).map(([a,b])=>{const h=value(a,b);return h&&`<small>${esc(a)}:</small> ${h}`}).filter(Boolean).join('<br>');
+ if(k==='person_id'||/person_.*_id|_person_id/.test(k))return link('p',v,pname(v));if(k==='organization_id')return link('o',v,oname(v));if(k==='event_id')return link('e',v,ename(v));if(k==='role_id')return esc(by('roles',v)?.name||v);
+ const u=url(v);return u?`<a href="${esc(u)}" target="_blank" rel="noopener">abrir enlace</a>`:esc(v)}
+const fields=r=>'<dl>'+Object.entries(r).filter(([k])=>k!=='id').map(([k,v])=>{const h=value(k,v);return h&&`<dt>${esc(k.replace(/_/g,' '))}</dt><dd>${h}</dd>`}).join('')+'</dl>';
+const box=rows=>rows.length?rows.map(r=>`<div class="box">${fields(r)}</div>`).join(''):'<p class="m">Nada guardado.</p>';
+function links(o,out=[]){if(typeof o==='string'){if(/youtu\.?be|youtube\.com|tiktok\.com|instagram\.com\/(reel|p)\/|\.(mp4|mov|webm)(\?|$)/i.test(o))out.push(o)}else if(o&&typeof o==='object')Object.values(o).forEach(v=>links(v,out));return out}
+const videos=rows=>{const list=[...new Set(links(rows))];return list.length?list.map(u=>{const y=u.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);return y?`<iframe loading="lazy" allowfullscreen src="https://www.youtube-nocookie.com/embed/${y[1]}"></iframe>`:`<p><a href="${esc(url(u)||u)}" target="_blank" rel="noopener">▶ ${esc(u)}</a></p>`}).join(''):'<p class="m">Sin vídeos guardados.</p>'};
+const sides=m=>[m.person_a_id,m.person_b_id,m.person_c_id].filter(Boolean);
+const battle=m=>`<div class="box">${sides(m).map(i=>(m.winner_person_id===i?'🏆 ':'')+link('p',i,pname(i))).join(' vs ')||'Sin participantes'}<br><small>${link('e',m.event_id,ename(m.event_id))} · ${esc(by('event_rounds',m.round_id)?.name||'')}${m.is_replica?' · réplica':''}</small>${url(m.video_url)?videos([m.video_url]):''}</div>`;
+const battles=list=>list.length?list.map(battle).join(''):'<p class="m">Sin batallas.</p>';
+const date=id=>by('events',id)?.event_date||'';
+const newest=l=>[...l].sort((a,b)=>String(b.published_at||b.created_at||b.event_date||'').localeCompare(String(a.published_at||a.created_at||a.event_date||'')));
+function versus(id){const t={};for(const m of D.event_matches){const s=sides(m);if(!s.includes(id))continue;for(const o of s.filter(x=>x!==id)){const r=t[o]||(t[o]=[0,0,0]);r[0]++;if(m.winner_person_id===id)r[1]++;else if(m.winner_person_id===o)r[2]++}}return Object.entries(t).sort((a,b)=>b[1][0]-a[1][0]).map(([o,r])=>`<div class="box">vs ${link('p',o,pname(o))} · ${r[0]} batallas · ${r[1]} ganadas · ${r[2]} perdidas</div>`).join('')||'<p class="m">Sin enfrentamientos.</p>'}
+function person(id){const p=by('people',id);if(!p)return'No encontrado';const f=t=>D[t].filter(r=>r.person_id===id),mine=D.event_matches.filter(m=>sides(m).includes(id)).sort((a,b)=>date(b.event_id).localeCompare(date(a.event_id))),det=f('profile_details'),cards=f('album_cards'),posts=D.community_posts.filter(r=>r.person_id===id||r.author_person_id===id),net=D.network_posts.filter(r=>r.person_id===id||r.author_person_id===id);
+ return `<h2>${esc(p.aka)}</h2>${photo('person_id',p)?`<img style="max-width:180px;border-radius:12px" src="${esc(photo('person_id',p))}" alt="">`:''}<div class="box">${fields(p)}</div><h2>Roles</h2>${box(f('person_roles'))}<h2>Ficha</h2>${box(det)}<h2>Cromos</h2><div class="grid">${cards.filter(c=>url(c.image_url)).map(c=>`<img loading="lazy" src="${esc(url(c.image_url))}" alt="">`).join('')}</div><h2>Vídeos</h2>${videos([det,mine,posts,net])}<h2>Batallas (${mine.length} · ${mine.filter(m=>m.winner_person_id===id).length} ganadas)</h2>${battles(mine)}<h2>Cara a cara</h2>${versus(id)}<h2>Eventos</h2>${box(f('event_participants'))}<h2>Historial</h2>${box(f('event_history'))}<h2>Publicaciones</h2>${box(newest(posts.concat(net)))}`}
+function org(id){const o=by('organizations',id);if(!o)return'No encontrada';const ids=D.event_organizations.filter(r=>r.organization_id===id).map(r=>r.event_id),ev=newest(D.events.filter(e=>e.organization_id===id||ids.includes(e.id)));
+ return `<h2>${esc(o.name)}</h2><div class="box">${fields(o)}</div><h2>Eventos (${ev.length})</h2>${ev.map(e=>item('e/'+e.id,url(e.poster_url),e.name,e.event_date||'')).join('')}<h2>Vídeos</h2>${videos([o,D.event_matches.filter(m=>ev.some(e=>e.id===m.event_id))])}`}
+function event(id){const e=by('events',id);if(!e)return'No encontrado';const m=D.event_matches.filter(r=>r.event_id===id);return `<h2>${esc(e.name)}</h2><div class="box">${fields(e)}</div><h2>Participantes</h2>${box(D.event_participants.filter(r=>r.event_id===id))}<h2>Batallas (${m.length})</h2>${battles(m)}`}
+let tab='Perfiles',limit=100,table='';
+const match=r=>{const q=norm($('#q').value);return!q||norm(JSON.stringify(r)+' '+Object.entries(r).map(([k,v])=>/person.*_id/.test(k)?pname(v):k==='event_id'?ename(v):k==='organization_id'?oname(v):'').join(' ')).includes(q)};
+const page=(rows,draw)=>{const l=rows.filter(match);return `<p class="m">${l.length} resultados</p>`+l.slice(0,limit).map(draw).join('')+(l.length>limit?'<button data-more>Ver más</button>':'')};
+const VIEWS={
+ Perfiles:()=>page([...D.people].sort((a,b)=>String(a.aka).localeCompare(b.aka)),p=>item('p/'+p.id,photo('person_id',p),p.aka,[p.province,p.country].filter(Boolean).join(', '))),
+ Organizaciones:()=>page(D.organizations,o=>item('o/'+o.id,photo('organization_id',o),o.name,o.province||'')),
+ Eventos:()=>page(newest(D.events),e=>item('e/'+e.id,url(e.poster_url),e.name,e.event_date||'')),
+ Batallas:()=>page(D.event_matches,battle),
+ 'Vídeos':()=>videos([D.event_matches,D.profile_details,D.community_posts,D.network_posts,D.gallery_items].map(l=>l.filter(match))),
+ Novedades:()=>page(newest(D.community_posts.concat(D.network_posts)),r=>box([r])),
+ Todo:()=>`<select id="t"><option value="">Elegir tabla</option>${TABLES.map(t=>`<option${'tud_'+table===t||table===t?' selected':''}>${t}</option>`).join('')}</select>`+(table?(ERR[table]?`<p>Sin acceso: ${esc(ERR[table])}</p>`:page(CACHE[table]||[],r=>box([r]))):'')
+};
+function render(){const[h,id]=location.hash.slice(1).split('/');$('#tabs').innerHTML=Object.keys(VIEWS).map(k=>`<button data-tab="${k}"${k===tab&&!id?' class="on"':''}>${k}</button>`).join('');
+ const errors=Object.keys(D).filter(k=>ERR['tud_'+k]);
+ $('#v').innerHTML=(errors.length?`<div class="box">No se ha podido leer: ${errors.map(k=>esc(k+' ('+ERR['tud_'+k]+')')).join(', ')}</div>`:'')+(id?({p:person,o:org,e:event}[h](id)):VIEWS[tab]())}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){location.hash=b.dataset.go;return}if(b.dataset.tab){tab=b.dataset.tab;limit=100;history.replaceState(null,'',location.pathname)}else if('more' in b.dataset)limit+=100;render()});
+document.addEventListener('change',async e=>{if(e.target.id!=='t')return;table=e.target.value;limit=100;if(table){$('#v').textContent='Cargando…';await all(table)}render()});
+$('#q').oninput=()=>{limit=100;if(location.hash)history.replaceState(null,'',location.pathname);render()};
+onhashchange=()=>{render();scrollTo(0,0)};
+(async()=>{await Promise.all('people organizations events event_matches event_rounds event_participants event_organizations event_history person_roles roles profile_details album_cards community_posts network_posts gallery_items'.split(' ').map(async k=>D[k]=await all('tud_'+k)));render()})().catch(e=>$('#v').textContent='Error al cargar: '+e.message);
+</script></body></html>
