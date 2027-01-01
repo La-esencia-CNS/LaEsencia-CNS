@@ -49,7 +49,7 @@ window.LE_PERSONAS={
    "fotos/CEINOS/IMG_5392.webp",
    "fotos/CEINOS/IMG_5393.webp"
   ],
-  "videos": [],
+  "videos": ["XAHlnJgVOCc", "la4UNvcnmYM", "djTYKNDcT2E", "plg6D_eB3uU", "oRVUYlnNwjo", "Uwc84frBeU8", "0_6v0LoTPEw", "3ljB5El2Ia0", "zDTTmRIJyJ4", "WWhp5Xxr0n4", "VkUxlmo903Y", "KmXS4B5W_ok", "SNe4INUx-SA", "HRIQLE-UgzI", "g4Bwr2PXPxo", "k5xNi2ZiQ_Q", "L8JO-HhGF-s", "qaLWVBMJF3o", "4oDEHCHOkts", "b6-UM632ZK4", "vxcnLg9zo6I", "5hTqc8ijBBk", "pj-VdTB1ZAI", "WMf3EVu-4F4", "MyufgYnV0AM", "dm34N9l26gY", "GFj7oH9ZhsE", "g7_HfC6BsJ8", "auAPA03_DGo", "vfVIxUK62jg", "zcMOa-hjnAw", "cDnZmZsFm4c", "p6ayVyDr358", "-qBoGsqJ7cs", "9U5Z8oiW_QA", "Qnm6N1Ccwvg", "8Rl9n0dPCoU", "tkPoWsRk-wk", "rB-mtbZr0Ts", "W3G_PkmJsA8", "oqtkeK-Uu-8", "Dumb6h0ZAWk", "39TrqSRDZuM", "t32cinChG3I", "gWo8NfAcPY0"],
   "original": "ceinos.html",
   "presentacion": "",
   "localidad": "",

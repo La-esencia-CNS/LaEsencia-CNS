@@ -27,17 +27,19 @@ function agrupa(){
  const caja=document.querySelector('.batallas .vids');if(!caja||!caja.isConnected)return;
  const grupos={};caja.querySelectorAll('.vid').forEach(c=>(grupos[c.dataset.canal||'Sin canal identificado']||=[]).push(c));
  if(Object.keys(grupos).join()=='Sin canal identificado')return;
- const dia=c=>(p.fechas?.[c.querySelector('[data-titulo]').dataset.titulo]||'').split('/').reverse().join('');
- Object.keys(grupos).sort((a,b)=>a.localeCompare(b,'es')).forEach(n=>{const t=document.createElement('h3');t.textContent=n+' ('+grupos[n].length+')';caja.append(t,...grupos[n].sort((a,b)=>dia(b).localeCompare(dia(a))))});
+ const dia=c=>{const el=c.querySelector('[data-titulo]'),f=(p.fechas?.[el.dataset.titulo]||'').split('/').reverse().join('');return f||(el.textContent.match(/\b20[12]\d\b/)||[''])[0]};
+ Object.keys(grupos).sort((a,b)=>(a=='Sin canal identificado')-(b=='Sin canal identificado')||a.localeCompare(b,'es')).forEach(n=>{const t=document.createElement('h3');t.textContent=n+' ('+grupos[n].length+')';caja.append(t,...grupos[n].sort((a,b)=>dia(b).localeCompare(dia(a))))});
 }
 const si=(k,t,f=lista)=>d[k]?.length?h(t,f(d[k])):'';
 const extra={freestyler:()=>si('trayectoria','Trayectoria')+si('competiciones','Competiciones')+si('actuaciones','Actuaciones')+si('videos','Vídeos',vids),
  artista:()=>si('lanzamientos','Lanzamientos')+si('videoclips','Videoclips',vids),
  graffitero:()=>si('murales','Murales',gal)+si('procesos','Procesos creativos')+si('proyectos','Proyectos')};
 const vista={
+ resultados:()=>(d.resultados?.length?h('Resultados',lista(d.resultados)):'')+(p.videos.length?'<div class="batallas">'+h(`Batallas y vídeos (${p.videos.length})`,tarjetas(p.videos,'Vídeo'))+'</div>':h('Resultados',d.resultados?.length?'':vacio)),
  inicio:()=>`<img class="foto" src="${e(p.foto)}" alt="${e(p.nombre)}"><h1>${e(p.nombre)}</h1>
   <p>${Object.keys(p.roles).map(x=>`<a href="${url(id,x)}"><button class="${x==rol?'activo':''}">${R[x].nombre}</button></a>`).join(' ')} <button id="fav">${favs().includes(id)?'★ En favoritos':'☆ Favorito'}</button></p>
   <p>${e(p.presentacion)||'<span class="vacio">Sin presentación todavía.</span>'}</p><p>📍 ${e(p.localidad)||'Localidad sin indicar'}</p>
+  ${rol=='freestyler'&&p.videos.length?`<p><button data-ir="resultados">▶ Ver batallas y vídeos (${p.videos.length})</button></p>`:''}
   ${extra[rol]()}
   ${h('Destacado',lista(d.destacados))}${h('Galería',gal(p.galeria))}${h('Publicaciones',lista(d.publicaciones))}${h('Colaboraciones',lista(p.colaboraciones))}
   ${h('Redes',p.redes.length?p.redes.map(x=>`<a href="${e(x.url)}">${e(x.nombre)}</a>`).join(' '):vacio)}
